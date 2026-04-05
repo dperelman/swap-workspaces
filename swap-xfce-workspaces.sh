@@ -185,6 +185,7 @@ done
 # and you could probably do this with wmctrl insetad, making it more general.
 xfconf_cmd="xfconf-query -c xfwm4 -p /general/workspace_names"
 for i in "${!ws_names[@]}"; do
+    xfconf_cmd+=" -t string"
     if [[ $i == "$current_ws_idx" ]]; then
       xfconf_cmd+=" -s \"$target_ws_name\""
     elif [[ $i == "$target_ws_idx" ]]; then
