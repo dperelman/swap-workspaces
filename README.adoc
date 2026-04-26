@@ -1,23 +1,40 @@
-# swap-xfce-workspaces
+# swap-workspaces
 
-Swap/move the current Xfce workspace, with either the next, previous or a specified target workspace.
+Swap/move the current workspace, with either the next, previous or a specified target workspace.
 
 This swaps over all the windows from the src and target workspaces, then swaps the workspace names.
+
+Also includes helper scripts that use that `insert-workspace.sh` and
+`delete-empty-workspace.sh` that will add/remove a workspace in the middle of
+the list instead of the normal behavior of doing so at the end by swapping
+workspaces before/after deleting/adding the workspace.
+
+Also includes another script `move-to-workspace.sh` that allowing moving just
+some windows to a different workspace to support splitting a workspace into
+two or more workspaces. It uses `zenity` to allow selection of which desktop
+to move windows to and then every window left-clicked on will be moved to that
+desktop until another mouse button is clicked.
+
 
 ## Requirements
 
 You need `wmctrl` installed. See: https://www.freedesktop.org/wiki/Software/wmctrl/
 
-For Xubuntu, you can do:
+For Debian/Ubuntu, you can do:
 
 ```shell
 $ sudo apt install wmctrl
 ```
 
+Uses my https://git.aweirdimagination.net/perelman/rename-desktop script to avoid the dependency on Xfce of the upstream version. You can install it with
+```shell
+$ pipx install https://git.aweirdimagination.net/perelman/rename-desktop/archive/main.zip
+```
+
 ## Installation
 
 ```shell
-$ sudo cp swap-xfce-workspaces.sh /usr/bin/swap-xfce-workspaces
+$ sudo cp swap-workspaces.sh /usr/bin/swap-workspaces
 ```
 
 ## Usage
@@ -27,7 +44,7 @@ $ sudo cp swap-xfce-workspaces.sh /usr/bin/swap-xfce-workspaces
 You can swap the current workspace with any other by passing in the target workspace id:
 
 ```shell
-$ swap-xfce-workspaces <target workspace id>
+$ swap-workspaces <target workspace id>
 ```
 
 NOTE: This expects XFCE workspace numbers, which start from 1.
@@ -37,9 +54,35 @@ NOTE: This expects XFCE workspace numbers, which start from 1.
 This will move the current workspace left or right, by swapping it with the previous or next workspace:
 
 ```shell
-$ swap-xfce-workspace prev
-$ swap-xfce-workspace next
+$ swap-workspace prev
+$ swap-workspace next
 ```
+
+### Insert workspace after the current one
+
+This may take some time as it actually adds a new workspace at the end and
+swaps it one-by-one over to the current position.
+
+```shell
+$ insert-workspace.sh
+```
+
+### Delete the current workspace
+
+As the filename suggests, this will do nothing if there are windows on the
+current workspace (ignoring windows that are on all workspaces). It will first
+swap the current workspace over to be the last one and then remove it.
+
+```shell
+$ delete-empty-workspace.sh
+```
+
+### Move some windows to a different workspace
+
+```shell
+$ move-to-workspace.sh
+```
+
 
 ## Credits
 
