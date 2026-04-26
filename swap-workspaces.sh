@@ -8,9 +8,11 @@ set -o errexit   # A sub-process/shell returning non-zero is fatal
 
 # IFS=$'\n\t'  # Only split strings on newlines & tabs, not spaces.
 
+# Put pipx packages in path.
+PATH=$PATH:~/.local/bin
+
 function init() {
   readonly script_path="${BASH_SOURCE[0]:-$0}"
-  readonly script_dir="$(dirname "$(readlink -f "$script_path")")"
   readonly script_name="$(basename "$script_path")"
   
   # Get the names of all the workspaces
@@ -20,9 +22,9 @@ function init() {
   done < <(wmctrl -d | awk '{$1=$2=$3=$4=$5=$6=$7=$8=$9=""; print $0}')
 
   # Get current workspace details from wmctrl
-  current_ws_idx=$(wmctrl -d | grep '*' | cut -d " " -f1)
+  current_ws_idx=$(wmctrl -d | grep -F '*' | cut -d " " -f1)
   current_ws_name=${ws_names[$current_ws_idx]}
-  max_ws_idx=$(wmctrl -d | wc -l)
+  max_ws_idx=$(($(wmctrl -d | wc -l) - 1))
 
   verbose=false
 
@@ -33,7 +35,7 @@ function init() {
 usage() {
   cat <<EOF
 
-Swap or move the current Xfce workspace.
+Swap or move the current workspace.
 
 ${bld}USAGE${off}
   $script_name <workspace num>|prev|next
@@ -142,7 +144,7 @@ then
     See: https://www.freedesktop.org/wiki/Software/wmctrl/" 127
 fi
 
-if [[ $# -ne 1 ]]; then
+if [[ $# -lt 1 ]]; then
   msg "Missing parameter: Target Workspace - the workspace ID to swap with the active one."
   usage
 fi
@@ -181,22 +183,11 @@ do
 done
 
 # Swap workspace names
-# TODO: I think this is the only xfce/xfwm specific code in here
-# and you could probably do this with wmctrl insetad, making it more general.
-xfconf_cmd="xfconf-query -c xfwm4 -p /general/workspace_names"
-for i in "${!ws_names[@]}"; do
-    xfconf_cmd+=" -t string"
-    if [[ $i == "$current_ws_idx" ]]; then
-      xfconf_cmd+=" -s \"$target_ws_name\""
-    elif [[ $i == "$target_ws_idx" ]]; then
-      xfconf_cmd+=" -s \"$current_ws_name\""
-    else
-      xfconf_cmd+=" -s \"${ws_names[$i]}\""
-    fi
-done
+vmsg "rename-desktop \"$current_ws_idx\" \"$target_ws_name\""
+rename-desktop "$current_ws_idx" "$target_ws_name"
 
-vmsg "Renaming workspaces: $xfconf_cmd"
-eval "$xfconf_cmd"
+vmsg "rename-desktop \"$target_ws_idx\" \"$current_ws_name\""
+rename-desktop "$target_ws_idx" "$current_ws_name"
 
 # Switch to the target desktop
-wmctrl -s $target_ws_idx
+wmctrl -s "$target_ws_idx"

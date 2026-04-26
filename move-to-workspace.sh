@@ -4,6 +4,9 @@
 set -o nounset   # Using an undefined variable is fatal
 set -o errexit   # A sub-process/shell returning non-zero is fatal
 
+# Put pipx packages in path.
+PATH=$PATH:~/.local/bin
+
 function init() {
   # Get the names of all the workspaces
   ws_names=()
@@ -12,7 +15,7 @@ function init() {
     # https://stackoverflow.com/a/60078063
     # https://stackoverflow.com/a/54773798 (not sure why reverse here)
     zenity_buttons=(--extra-button "$name" "${zenity_buttons[@]}")
-  done < <(xfconf-query -c xfwm4 -p /general/workspace_names | tail -n +3)
+  done < <(get-desktop-name --all)
 }
 
 init "$@"
