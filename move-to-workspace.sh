@@ -4,8 +4,9 @@
 set -o nounset   # Using an undefined variable is fatal
 set -o errexit   # A sub-process/shell returning non-zero is fatal
 
-# Put pipx packages in path.
-PATH=$PATH:~/.local/bin
+py_helper() {
+  pipx run --spec https://git.aweirdimagination.net/perelman/rename-desktop/archive/main.zip "$@"
+}
 
 function init() {
   # Get the names of all the workspaces
@@ -15,7 +16,7 @@ function init() {
     # https://stackoverflow.com/a/60078063
     # https://stackoverflow.com/a/54773798 (not sure why reverse here)
     zenity_buttons=(--extra-button "$name" "${zenity_buttons[@]}")
-  done < <(get-desktop-name --all)
+  done < <(py_helper get-desktop-name --all)
 }
 
 init "$@"

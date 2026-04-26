@@ -26,10 +26,7 @@ For Debian/Ubuntu, you can do:
 $ sudo apt install wmctrl
 ```
 
-Uses my https://git.aweirdimagination.net/perelman/rename-desktop script to avoid the dependency on Xfce of the upstream version. You can install it with
-```shell
-$ pipx install https://git.aweirdimagination.net/perelman/rename-desktop/archive/main.zip
-```
+Uses my https://git.aweirdimagination.net/perelman/rename-desktop script to avoid the dependency on Xfce of the upstream version.
 
 ## Installation
 

@@ -8,8 +8,9 @@ set -o errexit   # A sub-process/shell returning non-zero is fatal
 
 # IFS=$'\n\t'  # Only split strings on newlines & tabs, not spaces.
 
-# Put pipx packages in path.
-PATH=$PATH:~/.local/bin
+py_helper() {
+  pipx run --spec https://git.aweirdimagination.net/perelman/rename-desktop/archive/main.zip "$@"
+}
 
 function init() {
   readonly script_path="${BASH_SOURCE[0]:-$0}"
@@ -184,10 +185,10 @@ done
 
 # Swap workspace names
 vmsg "rename-desktop \"$current_ws_idx\" \"$target_ws_name\""
-rename-desktop "$current_ws_idx" "$target_ws_name"
+py_helper rename-desktop "$current_ws_idx" "$target_ws_name"
 
 vmsg "rename-desktop \"$target_ws_idx\" \"$current_ws_name\""
-rename-desktop "$target_ws_idx" "$current_ws_name"
+py_helper rename-desktop "$target_ws_idx" "$current_ws_name"
 
 # Switch to the target desktop
 wmctrl -s "$target_ws_idx"
